@@ -1,0 +1,295 @@
+@import "tailwindcss";
+
+/* 
+ * TEMPERATURE CONVERTER - CORE CUSTOM STYLES
+ * Powered by pure CSS custom properties, responsive grid layout,
+ * and high-performance transitions & animations.
+ */
+
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+:root {
+  /* Dynamic Background and Brand Custom Properties - Light Mode Vibrant Palette */
+  --bg-gradient-start: #EFF6FF;
+  --bg-gradient-end: #FFF1F2;
+  
+  --card-bg: rgba(255, 255, 255, 0.7);
+  --card-border: rgba(255, 255, 255, 0.8);
+  --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 16px -6px rgba(0, 0, 0, 0.02);
+  --glass-glow: rgba(255, 255, 255, 0.5);
+  
+  --text-main: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  
+  --input-bg: #FFFFFF;
+  --input-border: transparent;
+  --input-focus: #3B82F6;
+  --input-focus-shadow: rgba(59, 130, 246, 0.1);
+  
+  --formula-card-bg: rgba(255, 255, 255, 0.5);
+  --formula-card-border: rgba(255, 255, 255, 0.6);
+  
+  /* Vibrant Theme State Accents (Light Mode) */
+  --state-freezing: #3B82F6;
+  --state-freezing-bg: #DBEAFE;
+  --state-cold: #0EA5E9;
+  --state-cold-bg: #E0F2FE;
+  --state-warm: #10B981;
+  --state-warm-bg: #D1FAE5;
+  --state-hot: #F59E0B;
+  --state-hot-bg: #FEF3C7;
+  --state-extreme: #EF4444;
+  --state-extreme-bg: #FEE2E2;
+
+  --current-accent: var(--state-warm);
+  --current-accent-bg: var(--state-warm-bg);
+  
+  --transition-speed-fast: 150ms;
+  --transition-speed-normal: 250ms;
+  --transition-speed-slow: 400ms;
+}
+
+/* Dark Mode Variables Override - Matching Vibrant Highlights */
+html.dark {
+  --bg-gradient-start: #0F172A;
+  --bg-gradient-end: #1E1B4B;
+  
+  --card-bg: rgba(15, 23, 42, 0.65);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --glass-glow: rgba(255, 255, 255, 0.02);
+  
+  --text-main: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  
+  --input-bg: rgba(30, 41, 59, 0.7);
+  --input-border: rgba(255, 255, 255, 0.05);
+  --input-focus: #3B82F6;
+  --input-focus-shadow: rgba(59, 130, 246, 0.3);
+  
+  --formula-card-bg: rgba(15, 23, 42, 0.8);
+  --formula-card-border: rgba(255, 255, 255, 0.05);
+  
+  /* State Accents in Dark mode (Vibrant Glows) */
+  --state-freezing: #3B82F6;
+  --state-cold: #38BDF8;
+  --state-warm: #34D399;
+  --state-hot: #FBBF24;
+  --state-extreme: #F87171;
+}
+
+/* Master Reset and Body Settings */
+body {
+  font-family: var(--font-sans);
+  background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  min-height: 100vh;
+  color: var(--text-main);
+  transition: background var(--transition-speed-slow) ease, color var(--transition-speed-normal) ease;
+  overflow-x: hidden;
+}
+
+/* UI Typography Customizations */
+h1, h2, h3, h4, th {
+  font-family: var(--font-display);
+}
+
+.font-mono-custom {
+  font-family: var(--font-mono);
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: background var(--transition-speed-normal) ease, 
+              border var(--transition-speed-normal) ease, 
+              box-shadow var(--transition-speed-normal) ease;
+}
+
+/* Decorative Background Blobs for Atmosphere */
+.ambient-glow-1 {
+  background: radial-gradient(circle, var(--current-accent) 0%, rgba(255,255,255,0) 70%);
+  opacity: 0.15;
+  filter: blur(80px);
+  transition: background var(--transition-speed-slow) ease;
+}
+
+.ambient-glow-2 {
+  background: radial-gradient(circle, #3b82f6 0%, rgba(255,255,255,0) 70%);
+  opacity: 0.1;
+  filter: blur(90px);
+}
+
+/* Custom Interactive Inputs - Vibrant Palette (Large, Clean, Breathable, White in Light Mode) */
+.temp-input {
+  background: var(--input-bg);
+  border: 2px solid transparent;
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: 2.25rem !important; /* Elegant display numbers */
+  font-weight: 300 !important;   /* Thin modern digits */
+  border-radius: 20px !important;
+  padding: 1.25rem 5rem 1.25rem 1.25rem !important; /* Wide right spacing for overlay badges */
+  transition: all var(--transition-speed-normal) cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 10px -2px rgba(0,0,0,0.02);
+}
+
+.temp-input:focus {
+  outline: none;
+  border-color: var(--current-accent);
+  box-shadow: 0 0 0 4px var(--current-accent-bg);
+}
+
+/* Custom Copy Button Tooltip & Transition */
+.copy-btn {
+  color: var(--text-muted);
+  transition: all var(--transition-speed-fast) ease;
+}
+
+.copy-btn:hover {
+  color: var(--current-accent);
+  background: var(--current-accent-bg);
+  transform: scale(1.05);
+}
+
+.copy-btn:active {
+  transform: scale(0.95);
+}
+
+/* Animated Thermometer SVG Styles */
+.thermometer-mercury {
+  transition: height var(--transition-speed-slow) cubic-bezier(0.34, 1.56, 0.64, 1), 
+              fill var(--transition-speed-slow) ease;
+}
+
+.thermometer-bulb {
+  transition: fill var(--transition-speed-slow) ease;
+}
+
+/* State Badges */
+.state-badge {
+  background-color: var(--current-accent-bg);
+  color: var(--current-accent);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 12px -2px var(--current-accent-bg);
+  transition: all var(--transition-speed-normal) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Animations & Keyframes */
+
+/* Shivering effect for freezing values */
+@keyframes shiver {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-1px, 1px) rotate(-0.5deg); }
+  40% { transform: translate(-1px, -1px) rotate(0.5deg); }
+  60% { transform: translate(1px, 1px) rotate(-0.5deg); }
+  80% { transform: translate(1px, -1px) rotate(0.5deg); }
+}
+
+.effect-shiver {
+  animation: shiver 0.25s infinite linear;
+}
+
+/* Pulsing/bubbling effect for high heat sizes */
+@keyframes heat-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px var(--state-extreme)); }
+  50% { transform: scale(1.04); filter: drop-shadow(0 0 8px var(--state-extreme)); }
+}
+
+.effect-heat-pulse {
+  animation: heat-pulse 1.2s infinite ease-in-out;
+}
+
+/* Fade-in animations */
+.fade-in {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: introFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes introFade {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stagger Delay helper classes */
+.delay-1 { animation-delay: 100ms; }
+.delay-2 { animation-delay: 200ms; }
+.delay-3 { animation-delay: 300ms; }
+
+/* Dynamic Formula Highlighting and Focus Indicator */
+.formula-card {
+  background: var(--formula-card-bg);
+  border: 1px solid var(--formula-card-border);
+  transition: all var(--transition-speed-normal) ease;
+}
+
+.formula-card.active {
+  border-color: var(--current-accent);
+  box-shadow: 0 4px 20px -5px var(--current-accent-bg);
+  transform: translateY(-2px);
+}
+
+/* Subtle Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 12px 20px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 100;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+html.dark .toast {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+/* Simple, sleek focus transitions for the visual card design */
+.input-group {
+  position: relative;
+}
+
+/* Custom scrollbars for details and formulas */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--card-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

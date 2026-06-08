@@ -1,0 +1,6 @@
+{
+  "name": "Temperature Converter",
+  "description": "A modern, responsive web-based temperature converter with real-time bidirectional conversion between Celsius, Fahrenheit, and Kelvin, featuring copy buttons, theme toggle, and live state indicators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

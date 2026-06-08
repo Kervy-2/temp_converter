@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en" class="transition-colors duration-300">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Temperature Converter - Professional Bidirectional Converter</title>
+    <!-- Include the main stylesheet loaded through Vite -->
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="flex items-center justify-center p-4 min-h-screen relative">
+    
+    <!-- Ambient Atmospheric Glow Drops -->
+    <div class="absolute -top-40 -left-40 w-96 h-96 ambient-glow-1 rounded-full pointer-events-none"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 ambient-glow-2 rounded-full pointer-events-none"></div>
+
+    <!-- Toast Notification (Subtle UI Feedback) -->
+    <div id="toast" class="toast text-sm translate-y-10 font-medium">
+      <svg id="toast-icon" class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Icon is set dynamically -->
+      </svg>
+      <span id="toast-message">Value copied successfully!</span>
+    </div>
+
+    <!-- Main Board Wrapper -->
+    <main id="app-card" class="w-full max-w-4xl glass-panel rounded-3xl p-6 md:p-8 relative overflow-hidden fade-in">
+      
+      <!-- Card Border Flare Effect -->
+      <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none"></div>
+
+      <!-- Header Row (Applet Nav, Options & Mode Toggle) -->
+      <header class="flex flex-row justify-between items-center mb-8 pb-5 border-b border-white/10 relative z-10">
+        
+        <!-- App Title and Descriptor -->
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded-xl bg-linear-to-tr from-blue-500/10 to-orange-500/15 border border-white/5">
+            <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.244 14.124a5.992 5.992 0 11-6.488-6.488 6 6 0 016.488 6.488z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 11v-4a3 3 0 016 0v4M12 11h.01"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-500 via-orange-500 to-rose-500 bg-clip-text text-transparent">
+              THERMOCALC
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium select-none tracking-wider">
+              BIDIRECTIONAL PRECISION
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Header Options -->
+        <div class="flex items-center gap-3">
+          
+          <!-- Animated Quick Guide / Info Button -->
+          <button id="info-btn" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer" title="Quick Formula Info">
+            <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </button>
+          
+          <!-- Modern Light/Dark Mode Mode Toggle (tactile state indicator) -->
+          <button id="theme-toggle" class="relative p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-all cursor-pointer overflow-hidden group" title="Toggle Appearance">
+            
+            <!-- Sun Icon (Active in dark mode) -->
+            <svg id="sun-icon" class="w-[21px] h-[21px] transform transition-transform duration-500 text-amber-500 group-hover:rotate-45" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.364l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+            </svg>
+            
+            <!-- Moon Icon (Active in light mode) -->
+            <svg id="moon-icon" class="w-[21px] h-[21px] absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-500 rotate-90 scale-0 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Grid Layout for Desktop Side-by-Side and Mobile Stacked -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+        
+        <!-- Left Column: Converter Core Controls (Cols 7) -->
+        <section class="lg:col-span-7 flex flex-col justify-between">
+          <div class="space-y-6">
+            
+            <!-- Top Action Ribbon showing Active State and quick stats -->
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 select-none">
+                Recalculate Live
+              </h2>
+              <div id="state-badge" class="state-badge px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all">
+                <span id="state-dot" class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                <span id="state-label">Warm</span>
+              </div>
+            </div>
+
+            <!-- Absolute Zero Warning Box -->
+            <div id="limits-warning" class="hidden flex items-center gap-3 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium animate-pulse">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
+              <span>Error: Value represents a temperature below Absolute Zero (0K)! Bound set on input.</span>
+            </div>
+
+            <!-- Responsive Workspace Grid: Thermometer + Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+              
+              <!-- Segment 1: Animated Mercury Thermometer column (Cols 3) -->
+              <div class="sm:col-span-3 flex flex-col items-center justify-center bg-slate-500/5 dark:bg-slate-400/5 p-4 rounded-2xl relative select-none h-full border border-white/5">
+                
+                <!-- SVG Thermometer Device -->
+                <svg id="thermometer-svg" class="w-12 h-[220px]" viewBox="0 0 50 260">
+                  <defs>
+                    <!-- Outer Glass Shadow & Glow -->
+                    <filter id="thermometer-shadow" x="-10%" y="-10%" width="120%" height="120%">
+                      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.1"/>
+                    </filter>
+                    <!-- Mercury Column Gradient -->
+                    <linearGradient id="mercury-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="var(--current-accent)" />
+                      <stop offset="40%" stop-color="#fff" stop-opacity="0.25"/>
+                      <stop offset="100%" stop-color="var(--current-accent)" />
+                    </linearGradient>
+                  </defs>
+                  
+                  <!-- Main Outer Tube Glass Structure -->
+                  <rect x="18" y="25" width="14" height="185" rx="7" fill="rgba(148, 163, 184, 0.15)" stroke="var(--card-border)" stroke-width="2.5" filter="url(#thermometer-shadow)"/>
+                  <circle cx="25" cy="220" r="18" fill="rgba(148, 163, 184, 0.15)" stroke="var(--card-border)" stroke-width="2.5" />
+                  
+                  <!-- Calibration Tick Marks (Dynamic visual points) -->
+                  <line x1="12" y1="50" x2="16" y2="50" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="12" y1="80" x2="16" y2="80" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="12" y1="110" x2="16" y2="110" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="12" y1="140" x2="16" y2="140" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="12" y1="170" x2="16" y2="170" stroke="var(--text-muted)" stroke-width="1.5" />
+                  
+                  <line x1="34" y1="50" x2="38" y2="50" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="34" y1="80" x2="38" y2="80" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="34" y1="110" x2="38" y2="110" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="34" y1="140" x2="38" y2="140" stroke="var(--text-muted)" stroke-width="1.5" />
+                  <line x1="34" y1="170" x2="38" y2="170" stroke="var(--text-muted)" stroke-width="1.5" />
+
+                  <!-- Mercury Level Liquid Column (Varying height via JS rect) -->
+                  <!-- Height can range from 1 to 145px (y attribute from 50 to 195) -->
+                  <rect id="mercury-column" class="thermometer-mercury" x="21" y="100" width="8" height="110" rx="4" fill="url(#mercury-grad)" />
+                  
+                  <!-- Connecting Neck liquid segment -->
+                  <rect x="21" y="200" width="8" height="15" fill="var(--current-accent)" class="thermometer-mercury" />
+                  
+                  <!-- Mercury Base Bulb Circular Liquid Representation -->
+                  <circle id="mercury-bulb" cx="25" cy="220" r="14" fill="var(--current-accent)" class="thermometer-bulb" />
+                  
+                  <!-- Glossy Glare effect overlays -->
+                  <rect x="20" y="32" width="2" height="160" rx="1" fill="#fff" opacity="0.15" />
+                  <circle cx="21" cy="216" r="3" fill="#fff" opacity="0.2" />
+                </svg>
+
+                <div class="text-center mt-3">
+                  <span id="temp-indicator-text" class="text-xs font-bold leading-none select-none block" style="color: var(--current-accent);">
+                    25.0 °C
+                  </span>
+                </div>
+              </div>
+
+              <!-- Segment 2: Celsius / Fahrenheit / Kelvin inputs (Cols 9) -->
+              <div class="sm:col-span-9 space-y-4">
+                
+                <!-- Input Card 1: Celsius -->
+                <div class="relative group input-group">
+                  <label for="celsius-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 select-none mb-1.5 flex items-center justify-between">
+                    <span>Celsius</span>
+                    <span class="text-[10px] text-slate-500 font-mono-custom font-normal">Base metric</span>
+                  </label>
+                  <div class="flex items-center">
+                    <input type="text" id="celsius-input" class="temp-input block w-full px-4 py-3 pb-3 text-lg font-bold rounded-2xl border pr-20" placeholder="0.0" autocomplete="off" />
+                    <!-- Right Overlay Badges and Copy utility -->
+                    <div class="absolute right-3 flex items-center gap-1.5">
+                      <span class="text-sm font-extrabold text-slate-400 select-none border-r border-slate-200 dark:border-slate-700 pr-2">°C</span>
+                      <button id="copy-celsius" class="copy-btn p-1.5 rounded-lg cursor-pointer transition-all" title="Copy Celsius Value">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Input Card 2: Fahrenheit -->
+                <div class="relative group input-group">
+                  <label for="fahrenheit-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 select-none mb-1.5 flex items-center justify-between">
+                    <span>Fahrenheit</span>
+                    <span class="text-[10px] text-slate-500 font-mono-custom font-normal">Imperial metric</span>
+                  </label>
+                  <div class="flex items-center">
+                    <input type="text" id="fahrenheit-input" class="temp-input block w-full px-4 py-3 pb-3 text-lg font-bold rounded-2xl border pr-20" placeholder="32.0" autocomplete="off" />
+                    <div class="absolute right-3 flex items-center gap-1.5">
+                      <span class="text-sm font-extrabold text-slate-400 select-none border-r border-slate-200 dark:border-slate-700 pr-2">°F</span>
+                      <button id="copy-fahrenheit" class="copy-btn p-1.5 rounded-lg cursor-pointer transition-all" title="Copy Fahrenheit Value">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Input Card 3: Kelvin -->
+                <div class="relative group input-group">
+                  <label for="kelvin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 select-none mb-1.5 flex items-center justify-between">
+                    <span>Kelvin</span>
+                    <span class="text-[10px] text-slate-500 font-mono-custom font-normal">Thermodynamic base</span>
+                  </label>
+                  <div class="flex items-center">
+                    <input type="text" id="kelvin-input" class="temp-input block w-full px-4 py-3 pb-3 text-lg font-bold rounded-2xl border pr-20" placeholder="273.15" autocomplete="off" />
+                    <div class="absolute right-3 flex items-center gap-1.5">
+                      <span class="text-sm font-extrabold text-slate-400 select-none border-r border-slate-200 dark:border-slate-700 pr-2">K</span>
+                      <button id="copy-kelvin" class="copy-btn p-1.5 rounded-lg cursor-pointer transition-all" title="Copy Kelvin Value">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Clear & Reset button built into bottom left -->
+            <div class="flex justify-end gap-3 pt-3.5 border-t border-dashed border-white/10">
+              <button id="reset-btn" class="px-5 py-2 rounded-xl text-xs font-extrabold tracking-wider uppercase bg-slate-500/10 hover:bg-slate-500/20 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer select-none">
+                Clear Values
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Right Column: Formulas Solver & Reference points (Cols 5) -->
+        <section class="lg:col-span-5 flex flex-col justify-between space-y-6">
+          
+          <!-- Live Math Formulas Engine -->
+          <div class="space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 select-none">
+              Formula Step-By-Step
+            </h2>
+            
+            <div class="space-y-3">
+              <!-- Formula card 1 (Celsius Base) -->
+              <div id="fc-celsius" class="formula-card p-4 rounded-2xl transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Celsius Conversions</p>
+                </div>
+                <div class="space-y-2 mt-2">
+                  <div class="p-2.5 bg-slate-500/5 rounded-xl border border-white/5">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 mb-1 select-none">To Fahrenheit</p>
+                    <p class="text-xs font-medium font-mono-custom text-slate-600 dark:text-slate-300">
+                      ( °C × 9/5 ) + 32 = °F
+                    </p>
+                    <p id="calc-c-to-f" class="text-xs font-semibold font-mono-custom mt-1 text-slate-400 dark:text-slate-500">
+                      ( 0.00 × 1.8 ) + 32 = 32.00 °F
+                    </p>
+                  </div>
+                  <div class="p-2.5 bg-slate-500/5 rounded-xl border border-white/5">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 mb-1 select-none">To Kelvin</p>
+                    <p class="text-xs font-medium font-mono-custom text-slate-600 dark:text-slate-300">
+                      °C + 273.15 = K
+                    </p>
+                    <p id="calc-c-to-k" class="text-xs font-semibold font-mono-custom mt-1 text-slate-400 dark:text-slate-500">
+                      0.00 + 273.15 = 273.15 K
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Formula card 2 (Fahrenheit Base) -->
+              <div id="fc-fahrenheit" class="formula-card p-4 rounded-2xl transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fahrenheit Conversions</p>
+                </div>
+                <div class="space-y-2 mt-2">
+                  <div class="p-2.5 bg-slate-500/5 rounded-xl border border-white/5">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 mb-1 select-none">To Celsius</p>
+                    <p class="text-xs font-medium font-mono-custom text-slate-600 dark:text-slate-300">
+                      ( °F − 32 ) × 5/9 = °C
+                    </p>
+                    <p id="calc-f-to-c" class="text-xs font-semibold font-mono-custom mt-1 text-slate-400 dark:text-slate-500">
+                      ( 32.00 − 32 ) × 5/9 = 0.00 °C
+                    </p>
+                  </div>
+                  <div class="p-2.5 bg-slate-500/5 rounded-xl border border-white/5">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 mb-1 select-none">To Kelvin</p>
+                    <p class="text-xs font-medium font-mono-custom text-slate-600 dark:text-slate-300">
+                      ( ( °F − 32 ) × 5/9 ) + 273.15 = K
+                    </p>
+                    <p id="calc-f-to-k" class="text-xs font-semibold font-mono-custom mt-1 text-slate-400 dark:text-slate-500">
+                      ( ( 32.00 − 32 ) × 0.555 ) + 273.15 = 273.15 K
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Formula card 3 (Kelvin Base) -->
+              <div id="fc-kelvin" class="formula-card p-4 rounded-2xl transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kelvin Conversions</p>
+                </div>
+                <div class="space-y-2 mt-2">
+                  <div class="p-2.5 bg-slate-500/5 rounded-xl border border-white/5">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 mb-1 select-none">To Celsius</p>
+                    <p class="text-xs font-medium font-mono-custom text-slate-600 dark:text-slate-300">
+                      K − 273.15 = °C
+                    </p>
+                    <p id="calc-k-to-c" class="text-xs font-semibold font-mono-custom mt-1 text-slate-400 dark:text-slate-500">
+                      273.15 − 273.15 = 0.00 °C
+                    </p>
+                  </div>
+                  <div class="p-2.5 bg-slate-500/5 rounded-xl border border-white/5">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 mb-1 select-none">To Fahrenheit</p>
+                    <p class="text-xs font-medium font-mono-custom text-slate-600 dark:text-slate-300">
+                      ( ( K − 273.15 ) × 9/5 ) + 32 = °F
+                    </p>
+                    <p id="calc-k-to-f" class="text-xs font-semibold font-mono-custom mt-1 text-slate-400 dark:text-slate-500">
+                      ( ( 273.15 − 273.15 ) × 1.8 ) + 32 = 32.00 °F
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Conversion History Section -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 select-none">
+                Conversion History
+              </h2>
+              <button id="clear-history-btn" class="text-[10px] uppercase font-bold tracking-wider text-slate-400 hover:text-rose-500 cursor-pointer transition-colors bg-transparent border-none" title="Clear History List">
+                Clear All
+              </button>
+            </div>
+            <div class="overflow-hidden border border-white/5 rounded-2xl bg-slate-500/5 text-xs">
+              <div id="history-container" class="max-h-[160px] overflow-y-auto">
+                <!-- Fallback empty state -->
+                <p id="history-empty" class="p-4 text-center text-slate-400 dark:text-slate-500 select-none italic">
+                  No recent conversions yet
+                </p>
+                <div id="history-list" class="hidden divide-y divide-white/5">
+                  <!-- JS will dynamically populate history rows here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Milestones reference index -->
+          <div class="space-y-3">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 select-none">
+              Temperature Landmarks
+            </h2>
+            <div class="overflow-hidden border border-white/5 rounded-2xl bg-slate-500/5 text-xs">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-black/10 text-slate-400 select-none text-left border-b border-white/5">
+                    <th class="p-2.5 font-bold uppercase text-[10px]">Context</th>
+                    <th class="p-2.5 font-bold uppercase text-[10px] font-mono-custom">°C</th>
+                    <th class="p-2.5 font-bold uppercase text-[10px] font-mono-custom">°F</th>
+                    <th class="p-2.5 font-bold uppercase text-[10px] font-mono-custom">K</th>
+                  </tr>
+                </thead>
+                <tbody id="landmarks-body" class="divide-y divide-white/5 font-semibold text-slate-600 dark:text-slate-300">
+                  <tr id="row-absolute" class="transition-colors hover:bg-white/5">
+                    <td class="p-2.5">Absolute Zero</td>
+                    <td class="p-2.5 font-mono-custom">-273.15</td>
+                    <td class="p-2.5 font-mono-custom">-459.67</td>
+                    <td class="p-2.5 font-mono-custom">0</td>
+                  </tr>
+                  <tr id="row-freezing" class="transition-colors hover:bg-white/5">
+                    <td class="p-2.5">Water Freezes</td>
+                    <td class="p-2.5 font-mono-custom">0</td>
+                    <td class="p-2.5 font-mono-custom">32</td>
+                    <td class="p-2.5 font-mono-custom">273.15</td>
+                  </tr>
+                  <tr id="row-room" class="transition-colors hover:bg-white/5">
+                    <td class="p-2.5">Room Temp</td>
+                    <td class="p-2.5 font-mono-custom">20</td>
+                    <td class="p-2.5 font-mono-custom">68</td>
+                    <td class="p-2.5 font-mono-custom">293.15</td>
+                  </tr>
+                  <tr id="row-body" class="transition-colors hover:bg-white/5">
+                    <td class="p-2.5">Body Temp</td>
+                    <td class="p-2.5 font-mono-custom">37</td>
+                    <td class="p-2.5 font-mono-custom">98.6</td>
+                    <td class="p-2.5 font-mono-custom">310.15</td>
+                  </tr>
+                  <tr id="row-boiling" class="transition-colors hover:bg-white/5">
+                    <td class="p-2.5">Water Boils</td>
+                    <td class="p-2.5 font-mono-custom">100</td>
+                    <td class="p-2.5 font-mono-custom">212</td>
+                    <td class="p-2.5 font-mono-custom">373.15</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- Guide Dialog overlay (Accessible focus) -->
+    <dialog id="info-dialog" class="glass-panel text-slate-600 dark:text-slate-200 outline-none p-6 rounded-3xl max-w-md w-full relative backdrop:backdrop-blur-xs select-none">
+      <div class="flex flex-row justify-between items-center pb-4 border-b border-white/10 mb-4">
+        <h3 class="text-lg font-bold tracking-tight text-slate-900 dark:text-neutral-50 flex items-center gap-2">
+          <svg class="w-5 h-5 text-current" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Quick Guide & Specs
+        </h3>
+        <button id="close-dialog" class="p-1 px-2 hover:bg-slate-500/10 rounded-lg cursor-pointer transition-colors text-slate-400 font-bold">✕</button>
+      </div>
+      <div class="space-y-4 text-xs md:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <p>This temperature converter supports real-time, bidirectional <strong>64-bit precision</strong> scaling. Changing any values instantly translates other systems.</p>
+        <p><strong>Validation Limits:</strong> Thermophysics guarantees an absolute lower barrier known as <strong>Absolute Zero</strong> at 0 K. Values falling below this limit are corrected automatically and trigger warning badges.</p>
+        <p><strong>Core Formulas Utilized:</strong></p>
+        <ul class="list-disc pl-5 space-y-1 font-mono-custom text-[11px] text-slate-500 dark:text-slate-400">
+          <li>C = (F - 32) × 5/9</li>
+          <li>F = (C × 9/5) + 32</li>
+          <li>K = C + 273.15</li>
+        </ul>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 border-t border-dashed border-white/5 pt-2">Tip: Click the copy icon in any field to transfer exact floating-point readouts to your operating system's clipboard.</p>
+      </div>
+    </dialog>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
